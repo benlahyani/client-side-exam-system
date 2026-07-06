@@ -18,7 +18,11 @@ export class ExamService {
     return plainExams.map(examData => {
       const exam = new Exam(
         examData.title,
-        examData.teacherId || null
+        examData.teacherId || null,
+        examData.description || "",
+        examData.category || "",
+        examData.accessCode || "",
+        examData.durationMinutes || 0
       );
 
       exam.id = examData.id;
