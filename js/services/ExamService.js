@@ -16,7 +16,10 @@ export class ExamService {
     const plainExams = JSON.parse(data);
 
     return plainExams.map(examData => {
-      const exam = new Exam(examData.title);
+      const exam = new Exam(
+        examData.title,
+        examData.teacherId || null
+      );
 
       exam.id = examData.id;
       exam.createdAt = examData.createdAt;
@@ -57,6 +60,12 @@ export class ExamService {
     const exams = this.getAllExams();
 
     return exams.find(exam => exam.id === examId);
+  }
+
+  getExamsByTeacherId(teacherId) {
+    const exams = this.getAllExams();
+
+    return exams.filter(exam => exam.belongsToTeacher(teacherId));
   }
 
   clearAllExams() {

@@ -1,7 +1,8 @@
 export class Exam {
-  constructor(title) {
+  constructor(title, teacherId = null) {
     this.id = crypto.randomUUID();
     this.title = title;
+    this.teacherId = teacherId;
     this.questions = [];
     this.createdAt = new Date().toISOString();
   }
@@ -12,5 +13,9 @@ export class Exam {
 
   getQuestionCount() {
     return this.questions.length;
+  }
+
+  belongsToTeacher(teacherId) {
+    return this.teacherId === teacherId;
   }
 }
