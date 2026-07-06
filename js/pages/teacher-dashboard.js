@@ -20,69 +20,69 @@ const createExamMessageElement = document.getElementById("createExamMessage");
 const currentUser = authService.getCurrentUser();
 
 if (!currentUser) {
-  window.location.href = "login.html";
+    window.location.href = "login.html";
 } else if (!currentUser.isTeacher()) {
-  window.location.href = "student-dashboard.html";
+    window.location.href = "student-dashboard.html";
 } else {
-  initializeTeacherDashboard();
+    initializeTeacherDashboard();
 }
 
 logoutBtn.addEventListener("click", () => {
-  authService.logout();
-  window.location.href = "login.html";
+    authService.logout();
+    window.location.href = "login.html";
 });
 
 createExamForm.addEventListener("submit", event => {
-  event.preventDefault();
+    event.preventDefault();
 
-  const title = examTitleInput.value.trim();
-  const description = examDescriptionInput.value.trim();
-  const category = examCategoryInput.value.trim();
-  const accessCode = examAccessCodeInput.value.trim();
-  const durationMinutes = Number(examDurationInput.value);
+    const title = examTitleInput.value.trim();
+    const description = examDescriptionInput.value.trim();
+    const category = examCategoryInput.value.trim();
+    const accessCode = examAccessCodeInput.value.trim();
+    const durationMinutes = Number(examDurationInput.value);
 
-  if (!title || !accessCode) {
-    showCreateExamMessage("Exam title and access code are required.", "danger");
-    return;
-  }
+    if (!title || !accessCode) {
+        showCreateExamMessage("Exam title and access code are required.", "danger");
+        return;
+    }
 
-  const newExam = new Exam(
-    title,
-    currentUser.id,
-    description,
-    category,
-    accessCode,
-    durationMinutes
-  );
+    const newExam = new Exam(
+        title,
+        currentUser.id,
+        description,
+        category,
+        accessCode,
+        durationMinutes
+    );
 
-  examService.saveExam(newExam);
+    examService.saveExam(newExam);
 
-  createExamForm.reset();
+    createExamForm.reset();
 
-  showCreateExamMessage("Exam created successfully.", "success");
+    showCreateExamMessage("Exam created successfully.", "success");
 
-  renderTeacherExams();
+    renderTeacherExams();
 });
 
 function initializeTeacherDashboard() {
-  teacherNameElement.textContent = currentUser.fullName;
+    teacherNameElement.textContent = currentUser.fullName;
 
-  renderTeacherExams();
+    renderTeacherExams();
 }
 
 function renderTeacherExams() {
-  const exams = examService.getExamsByTeacherId(currentUser.id);
+    const exams = examService.getExamsByTeacherId(currentUser.id);
 
-  if (exams.length === 0) {
-    teacherExamListElement.innerHTML = `
+    if (exams.length === 0) {
+        teacherExamListElement.innerHTML = `
       <p class="text-muted mb-0">
         You have not created any exams yet.
       </p>
     `;
-    return;
-  }
+        return;
+    }
 
-  teacherExamListElement.innerHTML = exams.map(exam => `
+    teacherExamListElement.innerHTML = exams.map(exam => `
     <div class="border rounded p-3 mb-2">
       <h5>${exam.title}</h5>
 
@@ -106,15 +106,18 @@ function renderTeacherExams() {
         <strong>Questions:</strong> ${exam.getQuestionCount()}
       </p>
 
-      <p class="mb-0 text-muted">
+      <p class="text-muted">
         Created at: ${new Date(exam.createdAt).toLocaleString()}
       </p>
+
+      <a href="exam-details.html?id=${exam.id}" class="btn btn-primary btn-sm">
+        Manage Exam
+      </a>
     </div>
   `).join("");
 }
-
 function showCreateExamMessage(message, type) {
-  createExamMessageElement.innerHTML = `
+    createExamMessageElement.innerHTML = `
     <div class="alert alert-${type}">
       ${message}
     </div>
