@@ -1,5 +1,6 @@
 import { AuthService } from "../services/AuthService.js";
 import { ExamService } from "../services/ExamService.js";
+import { Question } from "../models/Question.js";
 
 const authService = new AuthService();
 const examService = new ExamService();
@@ -16,6 +17,14 @@ const examQuestionCountElement = document.getElementById("examQuestionCount");
 
 const questionListElement = document.getElementById("questionList");
 
+const addQuestionForm = document.getElementById("addQuestionForm");
+const questionTextInput = document.getElementById("questionText");
+const answer1Input = document.getElementById("answer1");
+const answer2Input = document.getElementById("answer2");
+const answer3Input = document.getElementById("answer3");
+const answer4Input = document.getElementById("answer4");
+const correctAnswerInput = document.getElementById("correctAnswer");
+
 const currentUser = authService.getCurrentUser();
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -30,6 +39,62 @@ if (!currentUser) {
 } else {
   initializeExamDetailsPage();
 }
+
+addQuestionForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const exam = examService.getExamById(examId);
+
+  if (!exam) {
+    showMessage("Exam was not found.", "danger");
+    return;
+  }
+
+  if (!exam.belongsToTeacher(currentUser.id)) {
+    showMessage("You are not allowed to manage this exam.", "danger");
+    return;
+  }
+
+  const questionText = questionTextInput.value.trim();
+
+  const answers = [
+    answer1Input.value.trim(),
+    answer2Input.value.trim(),
+    answer3Input.value.trim(),
+    answer4Input.value.trim()
+  ];
+
+  const correctAnswerNumber = Number(correctAnswerInput.value);
+
+  if (!questionText || answers.some(answer => !answer)) {
+    showMessage("Please fill in the question and all answers.", "danger");
+    return;
+  }
+
+  if (correctAnswerNumber < 1 || correctAnswerNumber > 4) {
+    showMessage("Correct answer must be a number between 1 and 4.", "danger");
+    return;
+  }
+
+  const correctAnswerIndex = correctAnswerNumber - 1;
+
+  const question = new Question(
+    questionText,
+    answers,
+    correctAnswerIndex
+  );
+
+  exam.addQuestion(question);
+
+  examService.updateExam(exam);
+
+  addQuestionForm.reset();
+
+  showMessage("Question added successfully.", "success");
+
+  renderExamDetails(exam);
+  renderQuestionList(exam);
+});
 
 function initializeExamDetailsPage() {
   const exam = examService.getExamById(examId);
@@ -75,15 +140,13 @@ function renderQuestionList(exam) {
       <p>${question.text}</p>
 
       <ol>
-        ${question.answers.map(answer => `
-          <li>${answer}</li>
+        ${question.answers.map((answer, answerIndex) => `
+          <li>
+            ${answer}
+            ${answerIndex === question.correctAnswerIndex ? "<strong> Correct</strong>" : ""}
+          </li>
         `).join("")}
       </ol>
-
-      <p class="mb-0">
-        <strong>Correct Answer:</strong>
-        ${question.correctAnswerIndex + 1}
-      </p>
     </div>
   `).join("");
 }

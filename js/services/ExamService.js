@@ -72,6 +72,20 @@ export class ExamService {
     return exams.filter(exam => exam.belongsToTeacher(teacherId));
   }
 
+  updateExam(updatedExam) {
+    const exams = this.getAllExams();
+
+    const updatedExams = exams.map(exam => {
+      if (exam.id === updatedExam.id) {
+        return updatedExam;
+      }
+
+      return exam;
+    });
+
+    localStorage.setItem(this.storageKey, JSON.stringify(updatedExams));
+  }
+
   clearAllExams() {
     localStorage.removeItem(this.storageKey);
   }

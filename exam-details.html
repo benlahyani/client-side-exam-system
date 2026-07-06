@@ -76,6 +76,66 @@
       </div>
     </div>
 
+    <div class="card mb-4">
+      <div class="card-header bg-success text-white">
+        Add Question
+      </div>
+
+      <div class="card-body">
+
+        <form id="addQuestionForm">
+
+          <div class="mb-3">
+            <label class="form-label">Question Text</label>
+            <input
+              id="questionText"
+              type="text"
+              class="form-control"
+              placeholder="Example: What is JavaScript?"
+            >
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Answer 1</label>
+            <input id="answer1" type="text" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Answer 2</label>
+            <input id="answer2" type="text" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Answer 3</label>
+            <input id="answer3" type="text" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Answer 4</label>
+            <input id="answer4" type="text" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Correct Answer Number</label>
+            <input
+              id="correctAnswer"
+              type="number"
+              class="form-control"
+              min="1"
+              max="4"
+              placeholder="1-4"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">
+            Add Question
+          </button>
+
+        </form>
+
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-header bg-warning">
         Exam Questions
