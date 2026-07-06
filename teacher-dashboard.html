@@ -31,6 +31,77 @@
     </div>
 
     <div class="card mb-4">
+      <div class="card-header bg-success text-white">
+        Create New Exam
+      </div>
+
+      <div class="card-body">
+
+        <form id="createExamForm">
+
+          <div class="mb-3">
+            <label class="form-label">Exam Title</label>
+            <input
+              id="examTitle"
+              type="text"
+              class="form-control"
+              placeholder="Example: JavaScript Basics"
+            >
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea
+              id="examDescription"
+              class="form-control"
+              rows="3"
+              placeholder="Short description of the exam"
+            ></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Category</label>
+            <input
+              id="examCategory"
+              type="text"
+              class="form-control"
+              placeholder="Example: Web Development"
+            >
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Exam Access Code</label>
+            <input
+              id="examAccessCode"
+              type="text"
+              class="form-control"
+              placeholder="Example: JS101"
+            >
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Duration in Minutes</label>
+            <input
+              id="examDuration"
+              type="number"
+              class="form-control"
+              min="0"
+              placeholder="Example: 60"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">
+            Create Exam
+          </button>
+
+        </form>
+
+        <div id="createExamMessage" class="mt-3"></div>
+
+      </div>
+    </div>
+
+    <div class="card mb-4">
       <div class="card-header bg-primary text-white">
         My Exams
       </div>
