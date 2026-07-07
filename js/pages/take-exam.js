@@ -1,8 +1,11 @@
 import { AuthService } from "../services/AuthService.js";
 import { ExamService } from "../services/ExamService.js";
+import { ResultService } from "../services/ResultService.js";
+import { ExamResult } from "../models/ExamResult.js";
 
 const authService = new AuthService();
 const examService = new ExamService();
+const resultService = new ResultService();
 
 const examTitleElement = document.getElementById("examTitle");
 const examDescriptionElement = document.getElementById("examDescription");
@@ -55,7 +58,20 @@ takeExamForm.addEventListener("submit", event => {
 
   const scoreData = calculateScore(selectedAnswers);
 
-  renderResult(scoreData);
+  const result = new ExamResult(
+    currentUser.id,
+    currentUser.fullName,
+    currentExam.id,
+    currentExam.title,
+    scoreData.score,
+    scoreData.correctAnswers,
+    scoreData.totalQuestions,
+    selectedAnswers
+  );
+
+  resultService.saveResult(result);
+
+  renderResult(result);
 
   takeExamForm.querySelector("button[type='submit']").disabled = true;
 });
@@ -159,7 +175,7 @@ function calculateScore(selectedAnswers) {
   };
 }
 
-function renderResult(scoreData) {
+function renderResult(result) {
   examResultElement.innerHTML = `
     <div class="card">
       <div class="card-header bg-success text-white">
@@ -167,15 +183,24 @@ function renderResult(scoreData) {
       </div>
 
       <div class="card-body">
-        <h4>Your Score: ${scoreData.score}</h4>
+        <h4>Your Score: ${result.score}</h4>
 
         <p class="mb-1">
-          Correct answers: ${scoreData.correctAnswers}
-          out of ${scoreData.totalQuestions}
+          Correct answers: ${result.correctAnswers}
+          out of ${result.totalQuestions}
         </p>
 
-        <p class="mb-0">
-          Percentage: ${scoreData.score}%
+        <p class="mb-1">
+          Percentage: ${result.score}%
+        </p>
+
+        <p class="mb-1">
+          Status:
+          <strong>${result.isPassed() ? "Passed" : "Failed"}</strong>
+        </p>
+
+        <p class="mb-0 text-muted">
+          Submitted at: ${new Date(result.submittedAt).toLocaleString()}
         </p>
       </div>
     </div>

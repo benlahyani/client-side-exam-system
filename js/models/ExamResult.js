@@ -1,19 +1,19 @@
 export class ExamResult {
-  constructor(studentName, examId, examTitle, score, totalQuestions) {
+  constructor(studentId, studentName, examId, examTitle, score, correctAnswers, totalQuestions, selectedAnswers = []) {
     this.id = crypto.randomUUID();
+    this.studentId = studentId;
     this.studentName = studentName;
     this.examId = examId;
     this.examTitle = examTitle;
     this.score = score;
+    this.correctAnswers = correctAnswers;
     this.totalQuestions = totalQuestions;
-    this.createdAt = new Date().toISOString();
+    this.selectedAnswers = selectedAnswers;
+    this.submittedAt = new Date().toISOString();
   }
 
-  getPercent() {
-    return Math.round((this.score / this.totalQuestions) * 100);
-  }
-
+  // Checks if the student passed the exam
   isPassed() {
-    return this.getPercent() >= 60;
+    return this.score >= 60;
   }
 }
