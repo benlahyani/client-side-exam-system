@@ -6,6 +6,7 @@ const authService = new AuthService();
 const examService = new ExamService();
 
 const teacherNameElement = document.getElementById("teacherName");
+const teacherDashboardMessageElement = document.getElementById("teacherDashboardMessage");
 const teacherExamListElement = document.getElementById("teacherExamList");
 const logoutBtn = document.getElementById("logoutBtn");
 
@@ -20,69 +21,103 @@ const createExamMessageElement = document.getElementById("createExamMessage");
 const currentUser = authService.getCurrentUser();
 
 if (!currentUser) {
-    window.location.href = "login.html";
+  window.location.href = "login.html";
 } else if (!currentUser.isTeacher()) {
-    window.location.href = "student-dashboard.html";
+  window.location.href = "student-dashboard.html";
 } else {
-    initializeTeacherDashboard();
+  initializeTeacherDashboard();
 }
 
 logoutBtn.addEventListener("click", () => {
-    authService.logout();
-    window.location.href = "login.html";
+  authService.logout();
+  window.location.href = "login.html";
 });
 
 createExamForm.addEventListener("submit", event => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const title = examTitleInput.value.trim();
-    const description = examDescriptionInput.value.trim();
-    const category = examCategoryInput.value.trim();
-    const accessCode = examAccessCodeInput.value.trim();
-    const durationMinutes = Number(examDurationInput.value);
+  const title = examTitleInput.value.trim();
+  const description = examDescriptionInput.value.trim();
+  const category = examCategoryInput.value.trim();
+  const accessCode = examAccessCodeInput.value.trim();
+  const durationMinutes = Number(examDurationInput.value);
 
-    if (!title || !accessCode) {
-        showCreateExamMessage("Exam title and access code are required.", "danger");
-        return;
-    }
+  if (!title || !accessCode) {
+    showCreateExamMessage("Exam title and access code are required.", "danger");
+    return;
+  }
 
-    const newExam = new Exam(
-        title,
-        currentUser.id,
-        description,
-        category,
-        accessCode,
-        durationMinutes
-    );
+  const newExam = new Exam(
+    title,
+    currentUser.id,
+    description,
+    category,
+    accessCode,
+    durationMinutes
+  );
 
-    examService.saveExam(newExam);
+  examService.saveExam(newExam);
 
-    createExamForm.reset();
+  createExamForm.reset();
 
-    showCreateExamMessage("Exam created successfully.", "success");
+  showCreateExamMessage("Exam created successfully.", "success");
+  clearDashboardMessage();
 
-    renderTeacherExams();
+  renderTeacherExams();
+});
+
+teacherExamListElement.addEventListener("click", event => {
+  if (!event.target.classList.contains("delete-exam-btn")) {
+    return;
+  }
+
+  const examId = event.target.dataset.examId;
+
+  const exam = examService.getExamById(examId);
+
+  if (!exam) {
+    showDashboardMessage("Exam was not found.", "danger");
+    return;
+  }
+
+  if (!exam.belongsToTeacher(currentUser.id)) {
+    showDashboardMessage("You are not allowed to delete this exam.", "danger");
+    return;
+  }
+
+  const isConfirmed = confirm(`Are you sure you want to delete "${exam.title}"?`);
+
+  if (!isConfirmed) {
+    return;
+  }
+
+  examService.deleteExam(exam.id);
+
+  showDashboardMessage("Exam deleted successfully.", "success");
+  clearCreateExamMessage();
+
+  renderTeacherExams();
 });
 
 function initializeTeacherDashboard() {
-    teacherNameElement.textContent = currentUser.fullName;
+  teacherNameElement.textContent = currentUser.fullName;
 
-    renderTeacherExams();
+  renderTeacherExams();
 }
 
 function renderTeacherExams() {
-    const exams = examService.getExamsByTeacherId(currentUser.id);
+  const exams = examService.getExamsByTeacherId(currentUser.id);
 
-    if (exams.length === 0) {
-        teacherExamListElement.innerHTML = `
+  if (exams.length === 0) {
+    teacherExamListElement.innerHTML = `
       <p class="text-muted mb-0">
         You have not created any exams yet.
       </p>
     `;
-        return;
-    }
+    return;
+  }
 
-    teacherExamListElement.innerHTML = exams.map(exam => `
+  teacherExamListElement.innerHTML = exams.map(exam => `
     <div class="border rounded p-3 mb-2">
       <h5>${exam.title}</h5>
 
@@ -110,16 +145,42 @@ function renderTeacherExams() {
         Created at: ${new Date(exam.createdAt).toLocaleString()}
       </p>
 
-      <a href="exam-details.html?id=${exam.id}" class="btn btn-primary btn-sm">
-        Manage Exam
-      </a>
+      <div class="d-flex gap-2">
+        <a href="exam-details.html?id=${exam.id}" class="btn btn-primary btn-sm">
+          Manage Exam
+        </a>
+
+        <button
+          type="button"
+          class="btn btn-danger btn-sm delete-exam-btn"
+          data-exam-id="${exam.id}">
+          Delete
+        </button>
+      </div>
     </div>
   `).join("");
 }
+
 function showCreateExamMessage(message, type) {
-    createExamMessageElement.innerHTML = `
+  createExamMessageElement.innerHTML = `
     <div class="alert alert-${type}">
       ${message}
     </div>
   `;
+}
+
+function showDashboardMessage(message, type) {
+  teacherDashboardMessageElement.innerHTML = `
+    <div class="alert alert-${type}">
+      ${message}
+    </div>
+  `;
+}
+
+function clearCreateExamMessage() {
+  createExamMessageElement.innerHTML = "";
+}
+
+function clearDashboardMessage() {
+  teacherDashboardMessageElement.innerHTML = "";
 }
