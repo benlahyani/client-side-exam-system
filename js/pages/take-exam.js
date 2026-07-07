@@ -26,90 +26,90 @@ const examId = urlParams.get("id");
 let currentExam = null;
 
 if (!currentUser) {
-  window.location.href = "login.html";
+    window.location.href = "login.html";
 } else if (!currentUser.isStudent()) {
-  window.location.href = "teacher-dashboard.html";
+    window.location.href = "teacher-dashboard.html";
 } else if (!examId) {
-  showMessage("Missing exam ID in URL.", "danger");
-  hideExamForm();
+    showMessage("Missing exam ID in URL.", "danger");
+    hideExamForm();
 } else {
-  initializeTakeExamPage();
+    initializeTakeExamPage();
 }
 
 takeExamForm.addEventListener("submit", event => {
-  event.preventDefault();
+    event.preventDefault();
 
-  if (!currentExam) {
-    showMessage("Exam was not loaded.", "danger");
-    return;
-  }
+    if (!currentExam) {
+        showMessage("Exam was not loaded.", "danger");
+        return;
+    }
 
-  if (currentExam.questions.length === 0) {
-    showMessage("This exam has no questions.", "danger");
-    return;
-  }
+    if (currentExam.questions.length === 0) {
+        showMessage("This exam has no questions.", "danger");
+        return;
+    }
 
-  const selectedAnswers = getSelectedAnswers();
+    const selectedAnswers = getSelectedAnswers();
 
-  if (selectedAnswers.length !== currentExam.questions.length) {
-    showMessage("Please answer all questions before submitting.", "danger");
-    return;
-  }
+    if (selectedAnswers.length !== currentExam.questions.length) {
+        showMessage("Please answer all questions before submitting.", "danger");
+        return;
+    }
 
-  const scoreData = calculateScore(selectedAnswers);
+    const scoreData = calculateScore(selectedAnswers);
 
-  const result = new ExamResult(
-    currentUser.id,
-    currentUser.fullName,
-    currentExam.id,
-    currentExam.title,
-    scoreData.score,
-    scoreData.correctAnswers,
-    scoreData.totalQuestions,
-    selectedAnswers
-  );
+    const result = new ExamResult(
+        currentUser.id,
+        currentUser.fullName,
+        currentExam.id,
+        currentExam.title,
+        scoreData.score,
+        scoreData.correctAnswers,
+        scoreData.totalQuestions,
+        selectedAnswers
+    );
 
-  resultService.saveResult(result);
+    resultService.saveResult(result);
 
-  renderResult(result);
+    renderResult(result);
 
-  takeExamForm.querySelector("button[type='submit']").disabled = true;
+    disableExamForm();
 });
 
 function initializeTakeExamPage() {
-  currentExam = examService.getExamById(examId);
+    currentExam = examService.getExamById(examId);
 
-  if (!currentExam) {
-    showMessage("Exam was not found.", "danger");
-    hideExamForm();
-    return;
-  }
+    if (!currentExam) {
+        showMessage("Exam was not found.", "danger");
+        hideExamForm();
+        return;
+    }
 
-  renderExamInfo(currentExam);
-  renderQuestions(currentExam);
+    renderExamInfo(currentExam);
+    renderQuestions(currentExam);
 }
 
 function renderExamInfo(exam) {
-  examTitleElement.textContent = exam.title;
-  examDescriptionElement.textContent = exam.description || "No description";
-  examCategoryElement.textContent = exam.category || "No category";
-  examDurationElement.textContent = exam.durationMinutes || 0;
-  examQuestionCountElement.textContent = exam.getQuestionCount();
+    examTitleElement.textContent = exam.title;
+    examDescriptionElement.textContent = exam.description || "No description";
+    examCategoryElement.textContent = exam.category || "No category";
+    examDurationElement.textContent = exam.durationMinutes || 0;
+    examQuestionCountElement.textContent = exam.getQuestionCount();
 }
 
 function renderQuestions(exam) {
-  if (exam.questions.length === 0) {
-    examQuestionsElement.innerHTML = `
+    if (exam.questions.length === 0) {
+        examQuestionsElement.innerHTML = `
       <div class="alert alert-warning">
         This exam has no questions yet.
       </div>
     `;
 
-    takeExamForm.querySelector("button[type='submit']").disabled = true;
-    return;
-  }
+        takeExamForm.querySelector("button[type='submit']").disabled = true;
+        return;
+    }
 
-  examQuestionsElement.innerHTML = exam.questions.map((question, questionIndex) => `
+    examQuestionsElement.innerHTML = exam.questions.map((question, questionIndex) => `
     <div class="card mb-3">
       <div class="card-header">
         Question ${questionIndex + 1}
@@ -141,42 +141,76 @@ function renderQuestions(exam) {
 }
 
 function getSelectedAnswers() {
-  const selectedAnswers = [];
+    const selectedAnswers = [];
 
-  currentExam.questions.forEach((question, questionIndex) => {
-    const selectedInput = document.querySelector(
-      `input[name="question-${questionIndex}"]:checked`
-    );
+    currentExam.questions.forEach((question, questionIndex) => {
+        const selectedInput = document.querySelector(
+            `input[name="question-${questionIndex}"]:checked`
+        );
 
-    if (selectedInput) {
-      selectedAnswers.push(Number(selectedInput.value));
-    }
-  });
+        if (selectedInput) {
+            selectedAnswers.push(Number(selectedInput.value));
+        }
+    });
 
-  return selectedAnswers;
+    return selectedAnswers;
 }
 
 function calculateScore(selectedAnswers) {
-  let correctAnswers = 0;
+    let correctAnswers = 0;
 
-  currentExam.questions.forEach((question, questionIndex) => {
-    if (selectedAnswers[questionIndex] === question.correctAnswerIndex) {
-      correctAnswers++;
-    }
-  });
+    currentExam.questions.forEach((question, questionIndex) => {
+        if (selectedAnswers[questionIndex] === question.correctAnswerIndex) {
+            correctAnswers++;
+        }
+    });
 
-  const totalQuestions = currentExam.questions.length;
-  const score = Math.round((correctAnswers / totalQuestions) * 100);
+    const totalQuestions = currentExam.questions.length;
+    const score = Math.round((correctAnswers / totalQuestions) * 100);
 
-  return {
-    correctAnswers,
-    totalQuestions,
-    score
-  };
+    return {
+        correctAnswers,
+        totalQuestions,
+        score
+    };
 }
 
 function renderResult(result) {
-  examResultElement.innerHTML = `
+    const answerReviewHtml = currentExam.questions.map((question, questionIndex) => {
+        const selectedAnswerIndex = result.selectedAnswers[questionIndex];
+
+        return `
+      <div class="border rounded p-3 mb-2">
+        <h6>Question ${questionIndex + 1}: ${question.text}</h6>
+
+        <ul class="mb-0">
+          ${question.answers.map((answer, answerIndex) => {
+            const isCorrectAnswer = answerIndex === question.correctAnswerIndex;
+            const isSelectedAnswer = answerIndex === selectedAnswerIndex;
+
+            let answerLabel = "";
+
+            if (isCorrectAnswer && isSelectedAnswer) {
+                answerLabel = `<strong class="text-success"> Your answer - Correct</strong>`;
+            } else if (isCorrectAnswer) {
+                answerLabel = `<strong class="text-success"> Correct answer</strong>`;
+            } else if (isSelectedAnswer) {
+                answerLabel = `<strong class="text-danger"> Your answer</strong>`;
+            }
+
+            return `
+              <li>
+                ${answer}
+                ${answerLabel}
+              </li>
+            `;
+        }).join("")}
+        </ul>
+      </div>
+    `;
+    }).join("");
+
+    examResultElement.innerHTML = `
     <div class="card">
       <div class="card-header bg-success text-white">
         Exam Result
@@ -199,16 +233,30 @@ function renderResult(result) {
           <strong>${result.isPassed() ? "Passed" : "Failed"}</strong>
         </p>
 
-        <p class="mb-0 text-muted">
+        <p class="mb-3 text-muted">
           Submitted at: ${new Date(result.submittedAt).toLocaleString()}
         </p>
+
+        <hr>
+
+        <h5>Answer Review</h5>
+
+        ${answerReviewHtml}
       </div>
     </div>
   `;
 }
 
+function disableExamForm() {
+    const formElements = takeExamForm.querySelectorAll("input, button");
+
+    formElements.forEach(element => {
+        element.disabled = true;
+    });
+}
+
 function showMessage(message, type) {
-  takeExamMessageElement.innerHTML = `
+    takeExamMessageElement.innerHTML = `
     <div class="alert alert-${type}">
       ${message}
     </div>
@@ -216,5 +264,5 @@ function showMessage(message, type) {
 }
 
 function hideExamForm() {
-  takeExamForm.style.display = "none";
+    takeExamForm.style.display = "none";
 }
