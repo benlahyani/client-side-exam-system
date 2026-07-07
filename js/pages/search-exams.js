@@ -1,8 +1,10 @@
 import { AuthService } from "../services/AuthService.js";
 import { ExamService } from "../services/ExamService.js";
+import { ResultService } from "../services/ResultService.js";
 
 const authService = new AuthService();
 const examService = new ExamService();
+const resultService = new ResultService();
 
 const searchExamForm = document.getElementById("searchExamForm");
 const searchTextInput = document.getElementById("searchText");
@@ -35,6 +37,7 @@ searchExamForm.addEventListener("submit", event => {
 
   const filteredExams = exams.filter(exam => exam.matchesSearch(searchText));
 
+  clearMessage();
   renderExams(filteredExams);
 });
 
@@ -54,35 +57,64 @@ function renderExams(exams) {
     return;
   }
 
-  examSearchResultsElement.innerHTML = exams.map(exam => `
-    <div class="border rounded p-3 mb-2">
-      <h5>${exam.title}</h5>
+  examSearchResultsElement.innerHTML = exams.map(exam => {
+    const studentResults = resultService.getResultsByStudentId(currentUser.id);
 
-      <p class="mb-1">
-        <strong>Description:</strong> ${exam.description || "No description"}
-      </p>
+    const resultsForThisExam = studentResults.filter(result => {
+      return result.examId === exam.id;
+    });
 
-      <p class="mb-1">
-        <strong>Category:</strong> ${exam.category || "No category"}
-      </p>
+    const latestResult = resultsForThisExam[resultsForThisExam.length - 1];
 
-      <p class="mb-1">
-        <strong>Access Code:</strong> ${exam.accessCode || "No access code"}
-      </p>
+    const hasQuestions = exam.getQuestionCount() > 0;
 
-      <p class="mb-1">
-        <strong>Duration:</strong> ${exam.durationMinutes || 0} minutes
-      </p>
+    return `
+      <div class="border rounded p-3 mb-2">
+        <h5>${exam.title}</h5>
 
-      <p class="mb-3">
-        <strong>Questions:</strong> ${exam.getQuestionCount()}
-      </p>
+        <p class="mb-1">
+          <strong>Description:</strong> ${exam.description || "No description"}
+        </p>
 
-      <a href="take-exam.html?id=${exam.id}" class="btn btn-success btn-sm">
-        Start Exam
-      </a>
-    </div>
-  `).join("");
+        <p class="mb-1">
+          <strong>Category:</strong> ${exam.category || "No category"}
+        </p>
+
+        <p class="mb-1">
+          <strong>Access Code:</strong> ${exam.accessCode || "No access code"}
+        </p>
+
+        <p class="mb-1">
+          <strong>Duration:</strong> ${exam.durationMinutes || 0} minutes
+        </p>
+
+        <p class="mb-1">
+          <strong>Questions:</strong> ${exam.getQuestionCount()}
+        </p>
+
+        ${latestResult ? `
+          <p class="mb-3 text-success">
+            You already completed this exam.
+            Last score: <strong>${latestResult.score}%</strong>
+          </p>
+        ` : `
+          <p class="mb-3 text-muted">
+            You have not completed this exam yet.
+          </p>
+        `}
+
+        ${hasQuestions ? `
+          <a href="take-exam.html?id=${exam.id}" class="btn btn-success btn-sm">
+            ${latestResult ? "Retake Exam" : "Start Exam"}
+          </a>
+        ` : `
+          <button class="btn btn-secondary btn-sm" disabled>
+            No Questions Yet
+          </button>
+        `}
+      </div>
+    `;
+  }).join("");
 }
 
 function showMessage(message, type) {
