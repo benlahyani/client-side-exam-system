@@ -1,9 +1,11 @@
 import { AuthService } from "../services/AuthService.js";
 import { ExamService } from "../services/ExamService.js";
+import { ResultService } from "../services/ResultService.js";
 import { Question } from "../models/Question.js";
 
 const authService = new AuthService();
 const examService = new ExamService();
+const resultService = new ResultService();
 
 const examDetailsMessageElement = document.getElementById("examDetailsMessage");
 
@@ -16,6 +18,7 @@ const examDurationElement = document.getElementById("examDuration");
 const examQuestionCountElement = document.getElementById("examQuestionCount");
 
 const questionListElement = document.getElementById("questionList");
+const examResultsListElement = document.getElementById("examResultsList");
 
 const addQuestionForm = document.getElementById("addQuestionForm");
 const questionTextInput = document.getElementById("questionText");
@@ -94,6 +97,7 @@ addQuestionForm.addEventListener("submit", event => {
 
   renderExamDetails(exam);
   renderQuestionList(exam);
+  renderExamResults(exam);
 });
 
 function initializeExamDetailsPage() {
@@ -111,6 +115,7 @@ function initializeExamDetailsPage() {
 
   renderExamDetails(exam);
   renderQuestionList(exam);
+  renderExamResults(exam);
 }
 
 function renderExamDetails(exam) {
@@ -147,6 +152,43 @@ function renderQuestionList(exam) {
           </li>
         `).join("")}
       </ol>
+    </div>
+  `).join("");
+}
+
+function renderExamResults(exam) {
+  const results = resultService.getResultsByExamId(exam.id);
+
+  if (results.length === 0) {
+    examResultsListElement.innerHTML = `
+      <p class="text-muted mb-0">
+        No students have completed this exam yet.
+      </p>
+    `;
+    return;
+  }
+
+  examResultsListElement.innerHTML = results.map(result => `
+    <div class="border rounded p-3 mb-2">
+      <h5>${result.studentName}</h5>
+
+      <p class="mb-1">
+        <strong>Score:</strong> ${result.score}%
+      </p>
+
+      <p class="mb-1">
+        <strong>Correct Answers:</strong>
+        ${result.correctAnswers} out of ${result.totalQuestions}
+      </p>
+
+      <p class="mb-1">
+        <strong>Status:</strong>
+        ${result.isPassed() ? "Passed" : "Failed"}
+      </p>
+
+      <p class="mb-0 text-muted">
+        Submitted at: ${new Date(result.submittedAt).toLocaleString()}
+      </p>
     </div>
   `).join("");
 }
