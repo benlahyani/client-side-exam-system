@@ -119,7 +119,7 @@
         </div>
 
         <div class="card mb-4">
-            <div class="card-header bg-success text-white">
+            <div id="questionFormTitle" class="card-header bg-success text-white">
                 Add Question
             </div>
 
@@ -158,8 +158,12 @@
                         <input id="correctAnswer" type="number" class="form-control" min="1" max="4" placeholder="1-4">
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100">
+                    <button id="questionSubmitBtn" type="submit" class="btn btn-success w-100 mb-2">
                         Add Question
+                    </button>
+
+                    <button id="cancelEditQuestionBtn" type="button" class="btn btn-outline-secondary w-100 d-none">
+                        Cancel Edit
                     </button>
 
                 </form>

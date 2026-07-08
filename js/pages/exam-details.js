@@ -35,159 +35,190 @@ const answer3Input = document.getElementById("answer3");
 const answer4Input = document.getElementById("answer4");
 const correctAnswerInput = document.getElementById("correctAnswer");
 
+const questionFormTitleElement = document.getElementById("questionFormTitle");
+const questionSubmitBtn = document.getElementById("questionSubmitBtn");
+const cancelEditQuestionBtn = document.getElementById("cancelEditQuestionBtn");
+
+let editingQuestionId = null;
+
 const currentUser = authService.getCurrentUser();
 
 const urlParams = new URLSearchParams(window.location.search);
 const examId = urlParams.get("id");
 
 if (!currentUser) {
-    window.location.href = "login.html";
+  window.location.href = "login.html";
 } else if (!currentUser.isTeacher()) {
-    window.location.href = "student-dashboard.html";
+  window.location.href = "student-dashboard.html";
 } else if (!examId) {
-    showMessage("Missing exam ID in URL.", "danger");
+  showMessage("Missing exam ID in URL.", "danger");
 } else {
-    initializeExamDetailsPage();
+  initializeExamDetailsPage();
 }
 
 addQuestionForm.addEventListener("submit", event => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const exam = examService.getExamById(examId);
+  const exam = examService.getExamById(examId);
 
-    if (!exam) {
-        showMessage("Exam was not found.", "danger");
-        return;
+  if (!exam) {
+    showMessage("Exam was not found.", "danger");
+    return;
+  }
+
+  if (!exam.belongsToTeacher(currentUser.id)) {
+    showMessage("You are not allowed to manage this exam.", "danger");
+    return;
+  }
+
+  const questionText = questionTextInput.value.trim();
+
+  const answers = [
+    answer1Input.value.trim(),
+    answer2Input.value.trim(),
+    answer3Input.value.trim(),
+    answer4Input.value.trim()
+  ];
+
+  const correctAnswerNumber = Number(correctAnswerInput.value);
+
+  if (!questionText || answers.some(answer => !answer)) {
+    showMessage("Please fill in the question and all answers.", "danger");
+    return;
+  }
+
+  if (correctAnswerNumber < 1 || correctAnswerNumber > 4) {
+    showMessage("Correct answer must be a number between 1 and 4.", "danger");
+    return;
+  }
+
+  const correctAnswerIndex = correctAnswerNumber - 1;
+
+  if (editingQuestionId) {
+    const question = exam.questions.find(existingQuestion => {
+      return existingQuestion.id === editingQuestionId;
+    });
+
+    if (!question) {
+      showMessage("Question was not found.", "danger");
+      return;
     }
 
-    if (!exam.belongsToTeacher(currentUser.id)) {
-        showMessage("You are not allowed to manage this exam.", "danger");
-        return;
-    }
+    question.text = questionText;
+    question.answers = answers;
+    question.correctAnswerIndex = correctAnswerIndex;
 
-    const questionText = questionTextInput.value.trim();
+    examService.updateExam(exam);
 
-    const answers = [
-        answer1Input.value.trim(),
-        answer2Input.value.trim(),
-        answer3Input.value.trim(),
-        answer4Input.value.trim()
-    ];
+    showMessage("Question updated successfully.", "success");
 
-    const correctAnswerNumber = Number(correctAnswerInput.value);
-
-    if (!questionText || answers.some(answer => !answer)) {
-        showMessage("Please fill in the question and all answers.", "danger");
-        return;
-    }
-
-    if (correctAnswerNumber < 1 || correctAnswerNumber > 4) {
-        showMessage("Correct answer must be a number between 1 and 4.", "danger");
-        return;
-    }
-
-    const correctAnswerIndex = correctAnswerNumber - 1;
-
+    resetQuestionFormMode();
+  } else {
     const question = new Question(
-        questionText,
-        answers,
-        correctAnswerIndex
+      questionText,
+      answers,
+      correctAnswerIndex
     );
 
     exam.addQuestion(question);
 
     examService.updateExam(exam);
 
-    addQuestionForm.reset();
-
     showMessage("Question added successfully.", "success");
 
-    renderExamDetails(exam);
-    renderQuestionList(exam);
-    renderExamResults(exam);
+    addQuestionForm.reset();
+  }
+
+  renderExamDetails(exam);
+  renderQuestionList(exam);
+  renderExamResults(exam);
+});
+
+cancelEditQuestionBtn.addEventListener("click", () => {
+  resetQuestionFormMode();
 });
 
 
 editExamForm.addEventListener("submit", event => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const exam = examService.getExamById(examId);
+  const exam = examService.getExamById(examId);
 
-    if (!exam) {
-        showMessage("Exam was not found.", "danger");
-        return;
-    }
+  if (!exam) {
+    showMessage("Exam was not found.", "danger");
+    return;
+  }
 
-    if (!exam.belongsToTeacher(currentUser.id)) {
-        showMessage("You are not allowed to edit this exam.", "danger");
-        return;
-    }
+  if (!exam.belongsToTeacher(currentUser.id)) {
+    showMessage("You are not allowed to edit this exam.", "danger");
+    return;
+  }
 
-    const title = editExamTitleInput.value.trim();
-    const description = editExamDescriptionInput.value.trim();
-    const category = editExamCategoryInput.value.trim();
-    const accessCode = editExamAccessCodeInput.value.trim();
-    const durationMinutes = Number(editExamDurationInput.value);
+  const title = editExamTitleInput.value.trim();
+  const description = editExamDescriptionInput.value.trim();
+  const category = editExamCategoryInput.value.trim();
+  const accessCode = editExamAccessCodeInput.value.trim();
+  const durationMinutes = Number(editExamDurationInput.value);
 
-    if (!title || !accessCode) {
-        showMessage("Exam title and access code are required.", "danger");
-        return;
-    }
+  if (!title || !accessCode) {
+    showMessage("Exam title and access code are required.", "danger");
+    return;
+  }
 
-    exam.title = title;
-    exam.description = description;
-    exam.category = category;
-    exam.accessCode = accessCode;
-    exam.durationMinutes = durationMinutes;
+  exam.title = title;
+  exam.description = description;
+  exam.category = category;
+  exam.accessCode = accessCode;
+  exam.durationMinutes = durationMinutes;
 
-    examService.updateExam(exam);
+  examService.updateExam(exam);
 
-    showMessage("Exam updated successfully.", "success");
+  showMessage("Exam updated successfully.", "success");
 
-    renderExamDetails(exam);
-    fillEditExamForm(exam);
+  renderExamDetails(exam);
+  fillEditExamForm(exam);
 });
 
 function initializeExamDetailsPage() {
-    const exam = examService.getExamById(examId);
+  const exam = examService.getExamById(examId);
 
-    if (!exam) {
-        showMessage("Exam was not found.", "danger");
-        return;
-    }
+  if (!exam) {
+    showMessage("Exam was not found.", "danger");
+    return;
+  }
 
-    if (!exam.belongsToTeacher(currentUser.id)) {
-        showMessage("You are not allowed to manage this exam.", "danger");
-        return;
-    }
+  if (!exam.belongsToTeacher(currentUser.id)) {
+    showMessage("You are not allowed to manage this exam.", "danger");
+    return;
+  }
 
-    renderExamDetails(exam);
-    renderQuestionList(exam);
-    renderExamResults(exam);
-    fillEditExamForm(exam);
+  renderExamDetails(exam);
+  renderQuestionList(exam);
+  renderExamResults(exam);
+  fillEditExamForm(exam);
 }
 
 function renderExamDetails(exam) {
-    examIdElement.textContent = exam.id;
-    examTitleElement.textContent = exam.title;
-    examDescriptionElement.textContent = exam.description || "No description";
-    examCategoryElement.textContent = exam.category || "No category";
-    examAccessCodeElement.textContent = exam.accessCode || "No access code";
-    examDurationElement.textContent = exam.durationMinutes || 0;
-    examQuestionCountElement.textContent = exam.getQuestionCount();
+  examIdElement.textContent = exam.id;
+  examTitleElement.textContent = exam.title;
+  examDescriptionElement.textContent = exam.description || "No description";
+  examCategoryElement.textContent = exam.category || "No category";
+  examAccessCodeElement.textContent = exam.accessCode || "No access code";
+  examDurationElement.textContent = exam.durationMinutes || 0;
+  examQuestionCountElement.textContent = exam.getQuestionCount();
 }
 
 function renderQuestionList(exam) {
-    if (exam.questions.length === 0) {
-        questionListElement.innerHTML = `
+  if (exam.questions.length === 0) {
+    questionListElement.innerHTML = `
       <p class="text-muted mb-0">
         This exam does not have questions yet.
       </p>
     `;
-        return;
-    }
+    return;
+  }
 
-    questionListElement.innerHTML = exam.questions.map((question, index) => `
+  questionListElement.innerHTML = exam.questions.map((question, index) => `
     <div class="border rounded p-3 mb-2">
       <h5>Question ${index + 1}</h5>
 
@@ -195,29 +226,77 @@ function renderQuestionList(exam) {
 
       <ol>
         ${question.answers.map((answer, answerIndex) => `
-          <li>
-            ${answer}
-            ${answerIndex === question.correctAnswerIndex ? "<strong> Correct</strong>" : ""}
-          </li>
-        `).join("")}
+    <li>
+      <span>${answer}</span>
+
+      ${answerIndex === question.correctAnswerIndex ? `
+        <span class="badge bg-success ms-2">
+          Correct
+        </span>
+      ` : ""}
+    </li>
+  `).join("")}
       </ol>
+
+      <div class="d-flex gap-2">
+        <button
+          type="button"
+          class="btn btn-info btn-sm text-white edit-question-btn"
+          data-question-id="${question.id}">
+          Edit
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger btn-sm delete-question-btn"
+          data-question-id="${question.id}">
+          Delete
+        </button>
+      </div>
     </div>
   `).join("");
 }
 
-function renderExamResults(exam) {
-    const results = resultService.getResultsByExamId(exam.id);
+questionListElement.addEventListener("click", event => {
+  const exam = examService.getExamById(examId);
 
-    if (results.length === 0) {
-        examResultsListElement.innerHTML = `
+  if (!exam) {
+    showMessage("Exam was not found.", "danger");
+    return;
+  }
+
+  if (!exam.belongsToTeacher(currentUser.id)) {
+    showMessage("You are not allowed to manage this exam.", "danger");
+    return;
+  }
+
+  if (event.target.classList.contains("edit-question-btn")) {
+    const questionId = event.target.dataset.questionId;
+
+    startEditQuestionMode(exam, questionId);
+    return;
+  }
+
+  if (event.target.classList.contains("delete-question-btn")) {
+    const questionId = event.target.dataset.questionId;
+
+    deleteQuestion(exam, questionId);
+  }
+});
+
+function renderExamResults(exam) {
+  const results = resultService.getResultsByExamId(exam.id);
+
+  if (results.length === 0) {
+    examResultsListElement.innerHTML = `
       <p class="text-muted mb-0">
         No students have completed this exam yet.
       </p>
     `;
-        return;
-    }
+    return;
+  }
 
-    examResultsListElement.innerHTML = results.map(result => `
+  examResultsListElement.innerHTML = results.map(result => `
     <div class="border rounded p-3 mb-2">
       <h5>${result.studentName}</h5>
 
@@ -243,15 +322,88 @@ function renderExamResults(exam) {
 }
 
 function fillEditExamForm(exam) {
-    editExamTitleInput.value = exam.title;
-    editExamDescriptionInput.value = exam.description || "";
-    editExamCategoryInput.value = exam.category || "";
-    editExamAccessCodeInput.value = exam.accessCode || "";
-    editExamDurationInput.value = exam.durationMinutes || 0;
+  editExamTitleInput.value = exam.title;
+  editExamDescriptionInput.value = exam.description || "";
+  editExamCategoryInput.value = exam.category || "";
+  editExamAccessCodeInput.value = exam.accessCode || "";
+  editExamDurationInput.value = exam.durationMinutes || 0;
+}
+
+function startEditQuestionMode(exam, questionId) {
+  const question = exam.questions.find(existingQuestion => {
+    return existingQuestion.id === questionId;
+  });
+
+  if (!question) {
+    showMessage("Question was not found.", "danger");
+    return;
+  }
+
+  editingQuestionId = question.id;
+
+  questionTextInput.value = question.text;
+  answer1Input.value = question.answers[0] || "";
+  answer2Input.value = question.answers[1] || "";
+  answer3Input.value = question.answers[2] || "";
+  answer4Input.value = question.answers[3] || "";
+  correctAnswerInput.value = question.correctAnswerIndex + 1;
+
+  questionFormTitleElement.textContent = "Edit Question";
+  questionSubmitBtn.textContent = "Save Question Changes";
+  questionSubmitBtn.classList.remove("btn-success");
+  questionSubmitBtn.classList.add("btn-info");
+
+  cancelEditQuestionBtn.classList.remove("d-none");
+
+  addQuestionForm.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetQuestionFormMode() {
+  editingQuestionId = null;
+
+  addQuestionForm.reset();
+
+  questionFormTitleElement.textContent = "Add Question";
+  questionSubmitBtn.textContent = "Add Question";
+  questionSubmitBtn.classList.remove("btn-info");
+  questionSubmitBtn.classList.add("btn-success");
+
+  cancelEditQuestionBtn.classList.add("d-none");
+}
+
+function deleteQuestion(exam, questionId) {
+  const question = exam.questions.find(existingQuestion => {
+    return existingQuestion.id === questionId;
+  });
+
+  if (!question) {
+    showMessage("Question was not found.", "danger");
+    return;
+  }
+
+  const isConfirmed = confirm(`Are you sure you want to delete this question?`);
+
+  if (!isConfirmed) {
+    return;
+  }
+
+  exam.questions = exam.questions.filter(existingQuestion => {
+    return existingQuestion.id !== questionId;
+  });
+
+  examService.updateExam(exam);
+
+  showMessage("Question deleted successfully.", "success");
+
+  resetQuestionFormMode();
+
+  renderExamDetails(exam);
+  renderQuestionList(exam);
+  renderExamResults(exam);
 }
 
 function showMessage(message, type) {
-    examDetailsMessageElement.innerHTML = `
+  examDetailsMessageElement.innerHTML = `
     <div class="alert alert-${type}">
       ${message}
     </div>
