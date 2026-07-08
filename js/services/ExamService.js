@@ -1,3 +1,6 @@
+// ExamService manages all exam-related localStorage operations:
+// loading, saving, updating, deleting, and filtering exams.
+
 import { Exam } from "../models/Exam.js";
 import { Question } from "../models/Question.js";
 

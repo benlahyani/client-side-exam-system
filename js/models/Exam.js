@@ -1,3 +1,6 @@
+// Exam model represents one exam created by a teacher.
+// It stores exam metadata, questions, creation date, and update date.
+
 export class Exam {
   constructor(title, teacherId = null, description = "", category = "", accessCode = "", durationMinutes = 0) {
     this.id = crypto.randomUUID();

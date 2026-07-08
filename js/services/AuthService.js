@@ -1,3 +1,6 @@
+// AuthService manages user registration, login, logout,
+// and the currently logged-in user using localStorage.
+
 import { User } from "../models/User.js";
 
 export class AuthService {

@@ -1,3 +1,6 @@
+// User model represents a system user.
+// A user can be either a teacher or a student.
+
 export class User {
   constructor(fullName, userId, password, role) {
     this.id = crypto.randomUUID();

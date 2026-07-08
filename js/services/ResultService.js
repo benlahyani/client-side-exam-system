@@ -1,3 +1,6 @@
+// ResultService manages exam results in localStorage.
+// It is used by students to view grades and by teachers to view submissions.
+
 import { ExamResult } from "../models/ExamResult.js";
 
 export class ResultService {

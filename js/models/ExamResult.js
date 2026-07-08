@@ -1,3 +1,6 @@
+// ExamResult model represents one submitted exam result.
+// It stores the student, exam, selected answers, score, and submission date.
+
 export class ExamResult {
   constructor(studentId, studentName, examId, examTitle, score, correctAnswers, totalQuestions, selectedAnswers = []) {
     this.id = crypto.randomUUID();
