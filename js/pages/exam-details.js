@@ -107,6 +107,7 @@ addQuestionForm.addEventListener("submit", event => {
     question.text = questionText;
     question.answers = answers;
     question.correctAnswerIndex = correctAnswerIndex;
+    exam.markUpdated();
 
     examService.updateExam(exam);
 
@@ -170,6 +171,7 @@ editExamForm.addEventListener("submit", event => {
   exam.category = category;
   exam.accessCode = accessCode;
   exam.durationMinutes = durationMinutes;
+  exam.markUpdated();
 
   examService.updateExam(exam);
 
@@ -390,6 +392,8 @@ function deleteQuestion(exam, questionId) {
   exam.questions = exam.questions.filter(existingQuestion => {
     return existingQuestion.id !== questionId;
   });
+
+  exam.markUpdated();
 
   examService.updateExam(exam);
 

@@ -67,7 +67,8 @@ function renderExams(exams) {
     const latestResult = resultsForThisExam[resultsForThisExam.length - 1];
 
     const hasQuestions = exam.getQuestionCount() > 0;
-
+    const wasUpdatedAfterLastAttempt = latestResult && exam.wasUpdatedAfter(latestResult.submittedAt);
+    const wasEverUpdated = exam.updatedAt && exam.updatedAt !== exam.createdAt;
     return `
       <div class="border rounded p-3 mb-2">
         <h5>${exam.title}</h5>
@@ -92,6 +93,12 @@ function renderExams(exams) {
           <strong>Questions:</strong> ${exam.getQuestionCount()}
         </p>
 
+        ${wasEverUpdated ? `
+          <p class="mb-1 text-muted">
+            Last updated: ${new Date(exam.updatedAt).toLocaleString()}
+          </p>
+        ` : ""}
+
         ${latestResult ? `
           <p class="mb-3 text-success">
             You already completed this exam.
@@ -102,6 +109,13 @@ function renderExams(exams) {
             You have not completed this exam yet.
           </p>
         `}
+
+        ${wasUpdatedAfterLastAttempt ? `
+          <div class="alert alert-warning py-2">
+            This exam was updated after your last attempt.
+            Your previous score may refer to an older version.
+          </div>
+        ` : ""}
 
         ${hasQuestions ? `
           <a href="take-exam.html?id=${exam.id}" class="btn btn-success btn-sm">

@@ -27,6 +27,7 @@ export class ExamService {
 
       exam.id = examData.id;
       exam.createdAt = examData.createdAt;
+      exam.updatedAt = examData.updatedAt || examData.createdAt || new Date().toISOString();
 
       exam.questions = examData.questions.map(questionData => {
         const question = new Question(

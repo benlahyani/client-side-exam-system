@@ -9,10 +9,12 @@ export class Exam {
     this.durationMinutes = durationMinutes;
     this.questions = [];
     this.createdAt = new Date().toISOString();
+    this.updatedAt = this.createdAt;
   }
 
   addQuestion(question) {
     this.questions.push(question);
+    this.markUpdated();
   }
 
   getQuestionCount() {
@@ -30,5 +32,13 @@ export class Exam {
       this.title.toLowerCase().includes(search) ||
       this.accessCode.toLowerCase().includes(search)
     );
+  }
+
+  markUpdated() {
+    this.updatedAt = new Date().toISOString();
+  }
+
+  wasUpdatedAfter(dateString) {
+    return new Date(this.updatedAt) > new Date(dateString);
   }
 }
